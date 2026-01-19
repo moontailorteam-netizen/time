@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <title>Life Tracker — 2026</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="icon" aria-hidden="true"><img id="appLogoImg" alt="" /></div>
+        <div class="brandText">
+          <div class="brandTitle">Life Tracker</div>
+          <div class="brandSubtitle">Категории → задачи → календарь → недельный рейтинг</div>
+        </div>
+      </div>
+
+      <div class="topbarRight">
+        <button class="iconBtn" id="themeBtn" title="Тема">🌙</button>
+        <div class="chip" id="chipNow">Неделя —</div>
+        <button class="btn ghost" id="btnQuickExport" title="Экспорт данных">Export</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- CALENDAR -->
+      <section class="screen" id="screen-calendar">
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">Календарь</div>
+              <div class="cardHint">Планируй задачи на конкретный день, отмечай выполнение и баллы.</div>
+            </div>
+            <div class="seg" role="tablist" aria-label="Фильтр">
+              <button class="segBtn isActive" data-dayfilter="all">Все</button>
+              <button class="segBtn" data-dayfilter="todo">Не сделано</button>
+              <button class="segBtn" data-dayfilter="done">Сделано</button>
+            </div>
+          </div>
+
+          <div class="planner">
+            <div class="miniCal" aria-label="Выбор даты">
+              <div class="miniCalTop">
+                <button class="miniNavBtn" id="miniPrev" title="Предыдущий месяц"
+                  aria-label="Предыдущий месяц">‹</button>
+                <div class="chip miniMonthChip" id="miniMonthLabel" aria-live="polite">—</div>
+                <button class="miniNavBtn" id="miniNext" title="Следующий месяц" aria-label="Следующий месяц">›</button>
+                <button class="chip miniTodayChip" id="miniToday" type="button">Сегодня</button>
+              </div>
+
+              <div class="miniDow" aria-hidden="true">
+                <div>Пн</div>
+                <div>Вт</div>
+                <div>Ср</div>
+                <div>Чт</div>
+                <div>Пт</div>
+                <div>Сб</div>
+                <div>Вс</div>
+              </div>
+              <div class="miniGrid" id="miniGrid"></div>
+
+              <!-- Source of truth for выбранной даты (используется логикой планирования) -->
+              <input type="date" id="datePick" class="" style="display:none;" />
+
+              <div class="miniSelected">
+                <span class="miniSelectedLabel">Выбрано:</span>
+                <span class="miniSelectedText" id="miniSelectedText">—</span>
+              </div>
+            </div>
+
+            <div class="plannerControls">
+              <label class="field">
+                <span>Категория</span>
+                <select id="catPick" class="search select"></select>
+              </label>
+
+              <label class="field">
+                <span>Задача (шаблон)</span>
+                <select id="tplPick" class="search select"></select>
+              </label>
+
+              <button class="btn primary" id="btnSchedule">Запланировать</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="list" id="dayList"></div>
+        </div>
+
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">Быстро добавить</div>
+              <div class="cardHint">Поиск по задачам и добавление в выбранную дату.</div>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input class="search" id="quickSearch" placeholder="Поиск по названию/пояснению…" />
+            <button class="btn" id="btnGoToday">Сегодня</button>
+          </div>
+          <div class="list" id="quickList"></div>
+        </div>
+      </section>
+
+      <!-- AUDIT CALENDAR -->
+      <section class="screen isHidden" id="screen-audit">
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">Проверить календарь</div>
+              <div class="cardHint">Полный календарь: нажми на день — увидишь все запланированные задачи.</div>
+            </div>
+            <div class="row">
+              <button class="btn" id="auditPrev" title="Предыдущий месяц">‹</button>
+              <div class="chip" id="auditMonthLabel">2026</div>
+              <button class="btn" id="auditNext" title="Следующий месяц">›</button>
+            </div>
+          </div>
+
+          <div class="auditCal">
+            <div class="auditDow">
+              <div>Пн</div>
+              <div>Вт</div>
+              <div>Ср</div>
+              <div>Чт</div>
+              <div>Пт</div>
+              <div>Сб</div>
+              <div>Вс</div>
+            </div>
+            <div class="auditGrid" id="auditGrid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">Задачи на <span id="auditDateLabel"></span></div>
+              <div class="cardHint">Список запланированных задач (включая сделанные).</div>
+            </div>
+          </div>
+          <div class="list" id="auditDayList"></div>
+        </div>
+      </section>
+
+
+      <!-- LIBRARY -->
+      <section class="screen isHidden" id="screen-library">
+        <!-- SKILL MAP BLOCK -->
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">Skill Map</div>
+              <div class="cardHint">Ты в центре, категории вокруг. Нажми категорию — увидишь очки за текущую неделю.
+              </div>
+            </div>
+          </div>
+          <div class="skillWrap">
+            <svg id="skillMap" viewBox="0 0 800 420" role="img" aria-label="Карта категорий"></svg>
+          </div>
+        </div>
+
+        <!-- LIBRARY HEADER BLOCK -->
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">Библиотека</div>
+              <div class="cardHint">Создавай категории и задачи с пояснением — это “скиллы” твоей системы.</div>
+            </div>
+            <div class="row">
+              <button class="btn" id="btnDemo">Демо</button>
+              <button class="btn primary" id="btnNewTask">Новая задача</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATEGORIES & TEMPLATES BLOCKS -->
+        <div class="grid2">
+          <div class="card">
+            <div class="subTitle">Категории</div>
+            <div class="toolbar toolbarInline">
+              <input class="search" id="newCatName" placeholder="Новая категория (например, Здоровье)" />
+              <button class="btn primary" id="btnAddCat">Добавить</button>
+              <button class="btn ghost" id="btnToggleCats">Показать категории</button>
+            </div>
+            <div class="list" id="catList"></div>
+          </div>
+
+          <div class="card">
+            <div class="subTitle">Задачи (шаблоны)</div>
+            <div class="toolbar toolbarInline">
+              <select id="libCatFilter" class="search select"></select>
+              <input class="search" id="libSearch" placeholder="Поиск…" />
+            </div>
+            <div class="list" id="tplList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="screen isHidden" id="screen-stats">
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">Итоги недели</div>
+              <div class="cardHint">Анализ недели: очки, план, невыполненное и подсказки (необязательные, давно не
+                делал).</div>
+            </div>
+            <div class="row">
+              <button class="btn primary" id="btnReview">Подвести итоги</button>
+              <button class="btn" id="btnGoal">Цель</button>
+              <button class="btn" id="btnImport">Импорт</button>
+            </div>
+          </div>
+
+          <div class="summary" id="weekSummary"></div>
+          <div class="grid2">
+            <div class="cardInset">
+              <div class="subTitle">Что осталось</div>
+              <div class="list" id="weekLeft"></div>
+            </div>
+            <div class="cardInset">
+              <div class="subTitle">Подсказки</div>
+              <div class="list" id="weekSuggest"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">Годовой график 2026 (по неделям)</div>
+              <div class="cardHint">52/53 недели, цвет = оценка, клик по столбику — детали недели.</div>
+            </div>
+            <div class="row">
+              <button class="btn" id="btnJumpBest">Лучшая</button>
+              <button class="btn" id="btnJumpWorst">Худшая</button>
+              <button class="btn" id="btnResetYear">Сбросить выделение</button>
+            </div>
+          </div>
+
+          <div class="chartWrap">
+            <canvas id="yearChart" height="180"></canvas>
+          </div>
+          <div class="yearMeta" id="yearMeta"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="screen isHidden" id="screen-settings">
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">Настройки</div>
+              <div class="cardHint">Лого, названия вкладок, и заметки (сохраняется локально).</div>
+            </div>
+            <div class="row">
+              <button class="btn" id="btnResetUI">Сброс UI</button>
+              <button class="btn danger" id="btnDeleteAll">Удалить все данные</button>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="cardInset" style="grid-column: 1 / -1;">
+              <div class="subTitle">Название программы</div>
+              <input class="search" type="text" id="appNameInput" placeholder="Life Tracker" style="width: 100%;" />
+            </div>
+
+            <div class="cardInset">
+              <div class="subTitle">Лого приложения</div>
+              <div class="row" style="gap:12px; align-items:center; flex-wrap:wrap;">
+                <input class="fileHidden" type="file" id="logoFile" accept="image/png,image/webp,image/jpeg" />
+                <div class="fileRow"> <button class="btn" id="btnPickLogo">Прикрепить</button>
+                  <div class="fileName" id="logoFileName">Файл не выбран</div>
+                </div>
+                <button class="btn" id="btnClearLogo">Убрать лого</button>
+              </div>
+              <div class="cardHint" style="margin-top:10px;">Поддержка PNG/JPG/WebP. Сохраняется в localStorage.</div>
+            </div>
+
+            <div class="cardInset">
+              <div class="subTitle">Вкладки: иконки и названия</div>
+              <div class="tabsCfg" id="tabsCfg"></div>
+              <div class="cardHint" style="margin-top:10px;">Можно загрузить PNG для иконки или оставить эмодзи.</div>
+            </div>
+          </div>
+
+
+          <div class="cardInset" style="margin-top:18px;">
+            <div class="subTitle">Импорт данных (JSON)</div>
+            <div class="cardHint" style="margin-top:6px;">Загрузи JSON-файл (экспорт из другого браузера) и импортируй
+              сюда. Это полностью заменит текущие данные в этом браузере.</div>
+
+            <input class="fileHidden" type="file" id="importDBFile" accept="application/json,.json" />
+            <div class="fileRow" style="margin-top:12px;">
+              <button class="btn" id="btnPickImport" type="button">Прикрепить</button>
+              <div class="fileName" id="importDBName">Файл не выбран</div>
+              <button class="btn" id="btnImportDB" type="button" disabled>Импортировать</button>
+            </div>
+          </div>
+
+          <div class="cardInset" style="margin-top:18px;">
+            <div class="subTitle">Заметки</div>
+            <textarea class="notes" id="settingsNotes" placeholder="Пиши сюда всё, что хочешь помнить..."></textarea>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <nav class="tabbar" aria-label="Навигация">
+      <button class="tabBtn isActive" data-screen="calendar">
+        <span class="tabIco">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span class="tabLbl">Календарь</span>
+      </button>
+      <button class="tabBtn" data-screen="audit">
+        <span class="tabIco">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </span>
+        <span class="tabLbl">Проверить</span>
+      </button>
+      <button class="tabBtn" data-screen="library">
+        <span class="tabIco">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+        </span>
+        <span class="tabLbl">Библиотека</span>
+      </button>
+      <button class="tabBtn" data-screen="stats">
+        <span class="tabIco">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </span>
+        <span class="tabLbl">Статистика</span>
+      </button>
+      <button class="tabBtn" data-screen="settings">
+        <span class="tabIco">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+            </path>
+          </svg>
+        </span>
+        <span class="tabLbl">Настройки</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modalBackdrop isHidden" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal" role="document">
+      <div class="modalHeader">
+        <div>
+          <div class="modalTitle" id="modalTitle">—</div>
+          <div class="modalHint" id="modalHint">—</div>
+        </div>
+        <button class="btn ghost" id="modalClose">Закрыть</button>
+      </div>
+
+      <div class="modalBody" id="modalBody"></div>
+
+      <div class="modalFooter" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- DATE PICKER MODAL -->
+  <div class="modalBackdrop isHidden" id="datePickerBackdrop">
+    <div class="modal dateModal" role="dialog">
+      <div class="modalHeader">
+        <div>
+          <div class="modalTitle">Выберите дату</div>
+        </div>
+        <button class="btn ghost" id="datePickerClose">Закрыть</button>
+      </div>
+      <div class="dpHeader">
+        <button class="iconBtn" id="dpPrev">‹</button>
+        <div class="dpTitle" id="dpTitle">Month Year</div>
+        <button class="iconBtn" id="dpNext">›</button>
+      </div>
+      <div class="auditDow dpDow">
+        <div>Пн</div>
+        <div>Вт</div>
+        <div>Ср</div>
+        <div>Чт</div>
+        <div>Пт</div>
+        <div>Сб</div>
+        <div>Вс</div>
+      </div>
+      <div class="auditGrid dpGrid" id="dpGrid"></div>
+      <div class="modalFooter">
+        <button class="btn primary" id="dpToday">Сегодня</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CROPPER MODAL -->
+  <div class="modalBackdrop isHidden" id="cropperBackdrop">
+    <div class="modal cropperModal" role="dialog">
+      <div class="modalHeader">
+        <div>
+          <div class="modalTitle">Масштабирование и обрезка</div>
+          <div class="modalHint">Двигай фото и используй ползунок для масштаба</div>
+        </div>
+        <button class="btn ghost" id="cropperClose">Отмена</button>
+      </div>
+      <div class="cropperBody">
+        <div class="cropperViewport" id="cropperViewport">
+          <canvas id="cropperCanvas"></canvas>
+          <div class="cropperOverlay"></div>
+        </div>
+        <div class="cropperControls">
+          <input type="range" id="cropperScale" min="0.1" max="3" step="0.01" value="1" />
+        </div>
+      </div>
+      <div class="modalFooter">
+        <button class="btn primary" id="cropperSave">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="application/json" style="display:none" />
+
+  <script src="app.js"></script>
+</body>
+
+</html>
