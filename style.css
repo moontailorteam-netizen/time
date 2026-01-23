@@ -137,6 +137,9 @@ body {
 
 #auditMonthLabel {
   width: 125px;
+  padding: 0 12px;
+  flex: 1 1 auto;
+  text-align: center;
 }
 
 #auditPrev,
@@ -269,6 +272,11 @@ textarea:focus {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+#screen-audit .cardHeader .row {
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 
 .toolbar {
@@ -959,7 +967,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
+  gap: 6px;
   /* Reduced from 10px */
   margin-bottom: 10px;
   flex-wrap: nowrap;
@@ -1020,12 +1028,13 @@ body.dark .modalHeader {
 }
 
 .miniMonthChip {
-  padding: 0 10px;
+  padding: 0 12px;
   /* Reduced padding */
-  width: 125px;
+  min-width: 125px;
   /* Fixed width for stability (hold longest month) */
   text-align: center;
   background: rgba(255, 255, 255, .5);
+  flex: 1 1 auto;
 }
 
 .miniTodayChip {
