@@ -541,18 +541,21 @@ textarea:focus {
   inset: 0;
   background: rgba(17, 24, 39, .35);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+  padding: 18px 14px;
 }
 
 .modal {
-  width: min(860px, 100%);
-  background: #fff;
+  width: min(360px, 92vw);
+  height: min(360px, 92vw);
+  background: var(--card);
   border-radius: 22px;
   border: 1px solid var(--line);
   box-shadow: var(--shadowBig);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .modalHeader {
@@ -578,6 +581,9 @@ textarea:focus {
 
 .modalBody {
   padding: 14px;
+  overflow: auto;
+  color: var(--text);
+  flex: 1;
 }
 
 .modalFooter {
