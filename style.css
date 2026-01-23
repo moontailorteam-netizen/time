@@ -46,6 +46,7 @@ body {
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
     "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -90,7 +91,7 @@ body {
 }
 
 .brandTitle {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -188,20 +189,21 @@ body {
 }
 
 .cardTitle {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: -0.01em;
 }
 
 .cardHint {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.45;
   max-width: 70ch;
 }
 
 .subTitle {
+  font-size: 16px;
   font-weight: 900;
   margin-bottom: 8px;
   letter-spacing: -0.01em;
@@ -223,7 +225,7 @@ body {
 
 .field span {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -242,7 +244,7 @@ select,
   border: 1px solid var(--line);
   background: var(--card);
   outline: none;
-  font-size: 16px;
+  font-size: 14px;
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 
@@ -254,7 +256,7 @@ textarea {
   border: 1px solid var(--line);
   background: var(--card);
   outline: none;
-  font-size: 16px;
+  font-size: 14px;
   resize: vertical;
   line-height: 1.5;
   transition: border-color .15s ease, box-shadow .15s ease;
@@ -298,7 +300,7 @@ textarea:focus {
   cursor: pointer;
   transition: transform .1s cubic-bezier(0.34, 1.56, 0.64, 1), background .15s ease, border-color .15s ease, box-shadow .15s ease;
   user-select: none;
-  font-size: 15px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -388,13 +390,14 @@ textarea:focus {
 }
 
 .title {
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: -0.01em;
 }
 
 .sub {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -408,7 +411,7 @@ textarea:focus {
 }
 
 .badge {
-  font-size: 11px;
+  font-size: 14px;
   padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -478,7 +481,7 @@ textarea:focus {
 
 .yearMeta {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -527,12 +530,12 @@ textarea:focus {
 }
 
 .tabIco {
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1;
 }
 
 .tabLbl {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 /* Modal */
@@ -569,12 +572,12 @@ textarea:focus {
 
 .modalTitle {
   font-weight: 900;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .modalHint {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.45;
 }
@@ -887,7 +890,7 @@ body {
 .auditDow {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  font-size: 12px;
+  font-size: 14px;
   color: #6B7280;
   font-weight: 600;
   text-align: center;
@@ -951,7 +954,7 @@ body {
   position: absolute;
   right: 8px;
   bottom: 7px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: rgba(17, 24, 39, .75);
   background: rgba(255, 255, 255, .80);
@@ -1001,7 +1004,7 @@ body {
   /* Reduced radius */
   font-weight: 800;
   /* Slightly less bold */
-  font-size: 18px;
+  font-size: 14px;
   /* Reduced font */
   display: inline-flex;
   align-items: center;
@@ -1028,7 +1031,7 @@ body.dark .modalHeader {
 .miniTodayChip {
   color: var(--text);
   font-weight: 800;
-  font-size: 13px;
+  font-size: 14px;
   /* Reduced from 15px */
   letter-spacing: -0.01em;
   line-height: 1;
@@ -1080,7 +1083,7 @@ body.dark .miniNavBtn:hover {
 .miniDow {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  font-size: 11px;
+  font-size: 14px;
   color: #6B7280;
   font-weight: 700;
   text-align: center;
@@ -1124,7 +1127,7 @@ body.dark .miniNavBtn:hover {
 .miniDayNum {
   font-weight: 800;
   color: #111827;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .miniDay.isToday {
@@ -1159,13 +1162,13 @@ body.dark .miniNavBtn:hover {
 }
 
 .miniSelectedLabel {
-  font-size: 12px;
+  font-size: 14px;
   color: #6B7280;
   font-weight: 700;
 }
 
 .miniSelectedText {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -1323,7 +1326,7 @@ input[type="text"],
 input[type="number"],
 select,
 textarea {
-  font-size: 17px;
+  font-size: 14px;
   line-height: 22px;
 }
 
@@ -1655,7 +1658,7 @@ body.dark #screen-stats .chartWrap {
   background: rgba(142, 142, 147, .10);
   color: var(--text);
   outline: none;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 22px;
 }
 
@@ -1878,7 +1881,7 @@ body.dark .selectOption {
   background: var(--card);
   color: var(--text);
   padding: 0 16px;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -2060,7 +2063,7 @@ body.dark .cropperViewport {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: background .15s ease, border-color .15s ease, transform .1s ease;
@@ -2096,7 +2099,7 @@ body.dark .pickerBtn:active {
   border-radius: 16px;
   background: transparent;
   border: none;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -2123,7 +2126,7 @@ body.dark .pickerBtn:active {
 .pickerItem.isSelected::after {
   content: '✓';
   font-weight: 900;
-  font-size: 18px;
+  font-size: 14px;
 }
 
 body.dark .pickerItem:hover {
