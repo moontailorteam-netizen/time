@@ -157,7 +157,7 @@ const state = {
     dayFilter: 'all',
     selectedWeek: null,
     selectedWeekIndex: null,
-    auditYear: 2026,
+    activeYear: new Date().getFullYear(),
     auditMonth: 1,
     auditDate: todayISO(),
     miniYear: new Date().getFullYear(),
@@ -167,7 +167,7 @@ const state = {
     expandedTpl: false,
     expandedAudit: false
   },
-  cache: { weeks2026: [] }
+  cache: { weeksYear: [], year: null }
 };
 
 const el = {
@@ -204,7 +204,9 @@ const el = {
   miniGrid: $('#miniGrid'),
   miniSelectedText: $('#miniSelectedText'),
   catPick: $('#catPick'),
+  catPickBtn: $('#catPickBtn'),
   tplPick: $('#tplPick'),
+  tplPickBtn: $('#tplPickBtn'),
   btnSchedule: $('#btnSchedule'),
   dayList: $('#dayList'),
   segBtns: $$('.segBtn'),
@@ -218,6 +220,7 @@ const el = {
   btnAddCat: $('#btnAddCat'),
   catList: $('#catList'),
   libCatFilter: $('#libCatFilter'),
+  libCatFilterBtn: $('#libCatFilterBtn'),
   libSearch: $('#libSearch'),
   tplList: $('#tplList'),
   skillMap: $('#skillMap'),
@@ -237,6 +240,7 @@ const el = {
   weekSuggest: $('#weekSuggest'),
   yearChart: $('#yearChart'),
   yearMeta: $('#yearMeta'),
+  yearTitle: $('#yearTitle'),
   btnJumpBest: $('#btnJumpBest'),
   btnJumpWorst: $('#btnJumpWorst'),
   btnResetYear: $('#btnResetYear'),
@@ -302,6 +306,42 @@ function closeModal() {
 }
 el.modalClose.addEventListener('click', closeModal);
 el.modalBackdrop.addEventListener('click', (e) => { if (e.target === el.modalBackdrop) closeModal(); });
+
+function syncSelectButton(selectEl, buttonEl, placeholder = '—') {
+  if (!selectEl || !buttonEl) return;
+  const opt = selectEl.options[selectEl.selectedIndex];
+  buttonEl.textContent = opt ? opt.textContent : placeholder;
+  buttonEl.disabled = selectEl.options.length === 0;
+}
+
+function openSelectModal({ title, selectEl, buttonEl, placeholder = '—' }) {
+  if (!selectEl || !buttonEl) return;
+  const options = Array.from(selectEl.options).map(o => ({ value: o.value, label: o.textContent }));
+  if (options.length === 0) {
+    toast('Нет доступных вариантов.');
+    return;
+  }
+  const selectedValue = selectEl.value;
+  const bodyHTML = `
+    <div class="selectModalList">
+      ${options.map(o => `
+        <button class="selectOption ${o.value === selectedValue ? 'isActive' : ''}" data-value="${escapeHtml(o.value)}" type="button">
+          ${escapeHtml(o.label)}
+        </button>
+      `).join('')}
+    </div>
+  `;
+  openModal({ title, hint: '', bodyHTML, footerHTML: '' });
+  el.modalBody.querySelectorAll('.selectOption').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const value = btn.dataset.value ?? '';
+      selectEl.value = value;
+      selectEl.dispatchEvent(new Event('change'));
+      syncSelectButton(selectEl, buttonEl, placeholder);
+      closeModal();
+    });
+  });
+}
 
 let toastTimer = null;
 function toast(message) {
@@ -457,6 +497,7 @@ function renderPickers() {
   });
   if (currentCat && cats.some(c => c.id === currentCat)) el.catPick.value = currentCat;
   if (!el.catPick.value && cats[0]) el.catPick.value = cats[0].id;
+  syncSelectButton(el.catPick, el.catPickBtn, 'Выберите категорию');
 
   renderTplPick();
 }
@@ -477,8 +518,21 @@ function renderTplPick() {
     el.tplPick.appendChild(opt);
   });
   if (currentTpl && tpls.some(t => t.id === currentTpl)) el.tplPick.value = currentTpl;
+  syncSelectButton(el.tplPick, el.tplPickBtn, 'Выберите задачу');
 }
 el.catPick.addEventListener('change', renderTplPick);
+el.catPickBtn?.addEventListener('click', () => openSelectModal({
+  title: 'Категория',
+  selectEl: el.catPick,
+  buttonEl: el.catPickBtn,
+  placeholder: 'Выберите категорию',
+}));
+el.tplPickBtn?.addEventListener('click', () => openSelectModal({
+  title: 'Задача',
+  selectEl: el.tplPick,
+  buttonEl: el.tplPickBtn,
+  placeholder: 'Выберите задачу',
+}));
 
 el.btnSchedule.addEventListener('click', () => {
   const dateISO = el.datePick.value;
@@ -769,8 +823,15 @@ function renderLibFilters() {
     el.libCatFilter.appendChild(opt);
   });
   if (current) el.libCatFilter.value = current;
+  syncSelectButton(el.libCatFilter, el.libCatFilterBtn, 'Все категории');
 }
 el.libCatFilter.addEventListener('change', renderTplList);
+el.libCatFilterBtn?.addEventListener('click', () => openSelectModal({
+  title: 'Фильтр категорий',
+  selectEl: el.libCatFilter,
+  buttonEl: el.libCatFilterBtn,
+  placeholder: 'Все категории',
+}));
 el.libSearch.addEventListener('input', renderTplList);
 
 function renderTplList() {
@@ -1306,6 +1367,30 @@ function renderStats() {
   renderWeekReview(state.ui.selectedWeek.isoYear, state.ui.selectedWeek.week);
 }
 
+function updateYearLabels() {
+  const year = state.ui.activeYear || new Date().getFullYear();
+  if (el.yearTitle) el.yearTitle.textContent = year;
+  const appName = state.db.settings?.appName || 'Life Tracker';
+  document.title = `${appName} — ${year}`;
+}
+
+function setActiveYear(year, opts = {}) {
+  const next = Number(year);
+  if (!Number.isFinite(next)) return;
+  const prev = state.ui.activeYear;
+  state.ui.activeYear = next;
+  if (prev !== next) {
+    state.ui.selectedWeekIndex = null;
+    const ref = opts.referenceDate instanceof Date ? opts.referenceDate : new Date(next, 0, 4);
+    state.ui.selectedWeek = isoWeek(ref);
+  }
+  updateYearLabels();
+  if (opts.refresh !== false && prev !== next) {
+    renderStatsCache();
+    renderYearChart();
+  }
+}
+
 function shiftAuditMonth(delta) {
   let m = state.ui.auditMonth || 1;
   m += delta;
@@ -1319,7 +1404,7 @@ function renderAudit() {
 }
 
 function renderAuditCalendar() {
-  const y = 2026;
+  const y = state.ui.activeYear || new Date().getFullYear();
   const m = state.ui.auditMonth || 1;
 
   if (el.auditMonthLabel) {
@@ -1344,7 +1429,7 @@ function renderAuditCalendar() {
   const counts = new Map();
   for (const s of state.db.schedule) {
     if (!s.date) continue;
-    if (!s.date.startsWith('2026-')) continue;
+    if (!s.date.startsWith(`${y}-`)) continue;
     counts.set(s.date, (counts.get(s.date) || 0) + 1);
   }
 
@@ -1398,15 +1483,15 @@ function setSelectedDateISO(dateISO, opts = {}) {
   state.ui.auditDate = dateISO;
 
   const d = parseISODate(dateISO);
+  if (opts.updateActiveYear !== false) {
+    setActiveYear(d.getFullYear(), { referenceDate: d });
+  }
   if (opts.updateMiniMonth !== false) {
     state.ui.miniYear = d.getFullYear();
     state.ui.miniMonth = d.getMonth() + 1;
   }
 
-  // Keep audit month in sync when we're inside 2026 (that screen is fixed to 2026)
-  if (d.getFullYear() === 2026) {
-    state.ui.auditMonth = d.getMonth() + 1;
-  }
+  state.ui.auditMonth = d.getMonth() + 1;
 }
 
 function formatRuDate(dateISO) {
@@ -1648,9 +1733,12 @@ function renderWeekReview(isoYear, week) {
         el.weekLeft.appendChild(taskMiniRow(it.tpl, {
           rightPrimary: {
             label: 'Показать день', onClick: () => {
-              el.datePick.value = it.date;
-              if (el.datePick) el.datePick.value = state.ui.auditDate || todayISO();
+              setSelectedDateISO(it.date);
               showScreen('calendar');
+              renderMiniCalendar();
+              renderDayList();
+              renderQuickList();
+              renderAudit();
               toast('Открыт день задачи.');
             }
           }
@@ -1693,14 +1781,15 @@ function renderWeekReview(isoYear, week) {
 }
 
 function renderStatsCache() {
-  const maxW = weeksInISOYear(2026);
+  const year = state.ui.activeYear || new Date().getFullYear();
+  const maxW = weeksInISOYear(year);
   const goal = state.db.settings.weeklyGoal || 100;
   const weeks = [];
   for (let w = 1; w <= maxW; w++) {
-    const totals = computeWeekTotals(2026, w);
-    const { startISO, endISO } = isoWeekDateRange(2026, w);
+    const totals = computeWeekTotals(year, w);
+    const { startISO, endISO } = isoWeekDateRange(year, w);
     weeks.push({
-      isoYear: 2026,
+      isoYear: year,
       week: w,
       score: totals.score,
       planned: totals.planned,
@@ -1710,7 +1799,8 @@ function renderStatsCache() {
       color: scoreColor(totals.score, goal),
     });
   }
-  state.cache.weeks2026 = weeks;
+  state.cache.weeksYear = weeks;
+  state.cache.year = year;
   renderSkillMap();
 }
 
@@ -1727,17 +1817,18 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 function bestWeek() {
-  const weeks = state.cache.weeks2026;
+  const weeks = state.cache.weeksYear;
   return weeks.reduce((best, w) => w.score > best.score ? w : best, weeks[0] || { week: 1, score: 0 });
 }
 function worstWeek() {
-  const weeks = state.cache.weeks2026;
+  const weeks = state.cache.weeksYear;
   return weeks.reduce((worst, w) => w.score < worst.score ? w : worst, weeks[0] || { week: 1, score: 0 });
 }
 
 function renderYearChart() {
   if (!el.yearChart) return;
   if (!chartCtx) chartCtx = el.yearChart.getContext('2d', { alpha: true });
+  updateYearLabels();
 
   const canvas = el.yearChart;
   const dpr = window.devicePixelRatio || 1;
@@ -1757,7 +1848,10 @@ function renderYearChart() {
   const grid = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(17,24,39,0.10)';
   const text = isDark ? 'rgba(235,235,245,0.72)' : 'rgba(17,24,39,0.72)';
 
-  const weeks = state.cache.weeks2026.length ? state.cache.weeks2026 : (renderStatsCache(), state.cache.weeks2026);
+  const year = state.ui.activeYear || new Date().getFullYear();
+  const weeks = (state.cache.year === year && state.cache.weeksYear.length)
+    ? state.cache.weeksYear
+    : (renderStatsCache(), state.cache.weeksYear);
   const goal = state.db.settings.weeklyGoal || 100;
 
   ctx.clearRect(0, 0, cssW, cssH);
@@ -1811,7 +1905,7 @@ function renderYearChart() {
   ctx.fillStyle = 'rgba(107,114,128,.95)';
   ctx.font = '12px -apple-system, BlinkMacSystemFont, SF Pro Text, Arial';
   ctx.textAlign = 'left';
-  ctx.fillText('Недели 2026', x0, cssH - 8);
+  ctx.fillText(`Недели ${year}`, x0, cssH - 8);
 
   const best = bestWeek();
   const worst = worstWeek();
@@ -1832,7 +1926,7 @@ function onChartMove(e) {
   const rect = canvas.getBoundingClientRect();
   const x = e.clientX - rect.left;
 
-  const weeks = state.cache.weeks2026;
+  const weeks = state.cache.weeksYear;
   const wrap = canvas.parentElement;
   const cssW = wrap.clientWidth - 20;
   const pad = 10;
@@ -1856,7 +1950,7 @@ function onChartMove(e) {
 }
 function onChartClick() {
   if (chartHoverIndex == null) return;
-  const w = state.cache.weeks2026[chartHoverIndex];
+  const w = state.cache.weeksYear[chartHoverIndex];
   state.ui.selectedWeek = { isoYear: w.isoYear, week: w.week };
   state.ui.selectedWeekIndex = chartHoverIndex;
   renderWeekReview(w.isoYear, w.week);
@@ -1865,17 +1959,17 @@ function onChartClick() {
 
 el.btnJumpBest.addEventListener('click', () => {
   const b = bestWeek();
-  const idx = state.cache.weeks2026.findIndex(w => w.week === b.week);
+  const idx = state.cache.weeksYear.findIndex(w => w.week === b.week);
   state.ui.selectedWeekIndex = idx;
-  state.ui.selectedWeek = { isoYear: 2026, week: b.week };
-  renderYearChart(); renderWeekReview(2026, b.week);
+  state.ui.selectedWeek = { isoYear: state.ui.activeYear, week: b.week };
+  renderYearChart(); renderWeekReview(state.ui.activeYear, b.week);
 });
 el.btnJumpWorst.addEventListener('click', () => {
   const w = worstWeek();
-  const idx = state.cache.weeks2026.findIndex(x => x.week === w.week);
+  const idx = state.cache.weeksYear.findIndex(x => x.week === w.week);
   state.ui.selectedWeekIndex = idx;
-  state.ui.selectedWeek = { isoYear: 2026, week: w.week };
-  renderYearChart(); renderWeekReview(2026, w.week);
+  state.ui.selectedWeek = { isoYear: state.ui.activeYear, week: w.week };
+  renderYearChart(); renderWeekReview(state.ui.activeYear, w.week);
 });
 el.btnResetYear.addEventListener('click', () => {
   state.ui.selectedWeekIndex = null;
@@ -1929,10 +2023,8 @@ el.fileInput.addEventListener('change', async () => {
     state.db = migrateDB(incoming);
     saveDB();
     toast('Импорт выполнен.');
-    renderAll();
     applyTheme();
-    const themeBtn = document.getElementById('themeBtn');
-    if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+    renderAll();
   } catch (e) {
     console.error(e);
     toast('Не удалось импортировать JSON.');
@@ -1967,11 +2059,11 @@ function ensureThemeSetting() {
   state.ui.skillPos = (state.db.settings && state.db.settings.skillPos) ? state.db.settings.skillPos : {};
   // Audit calendar defaults
   const _t = new Date();
-  state.ui.auditYear = 2026;
-  state.ui.auditMonth = (_t.getFullYear() === 2026) ? (_t.getMonth() + 1) : 1;
-  state.ui.auditDate = (_t.getFullYear() === 2026) ? todayISO() : '2026-01-01';
+  setActiveYear(_t.getFullYear(), { referenceDate: _t, refresh: false });
+  state.ui.auditMonth = _t.getMonth() + 1;
+  state.ui.auditDate = todayISO();
   // Selected date source of truth
-  setSelectedDateISO(state.ui.auditDate);
+  setSelectedDateISO(state.ui.auditDate, { updateActiveYear: false });
 
   // Mini calendar controls
   if (el.miniPrev) el.miniPrev.addEventListener('click', () => {
@@ -1996,8 +2088,8 @@ function ensureThemeSetting() {
     renderAudit();
   });
 
-  renderAll();
   applyTheme();
+  renderAll();
   initCropper();
   const themeBtn = document.getElementById('themeBtn');
   if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
@@ -2145,8 +2237,8 @@ function applyUISettings() {
   if (s.appName) {
     const titleEl = $('.brandTitle');
     if (titleEl) titleEl.textContent = s.appName;
-    document.title = `${s.appName} — 2026`;
   }
+  updateYearLabels();
   // Tab labels & icons
   const labels = s.tabLabels || {};
   const icons = s.tabIcons || {};
@@ -2514,5 +2606,3 @@ function updateDayOfWeek() {
     if (dateLabel) dateLabel.textContent = 'Выберите дату';
   }
 }
-
-

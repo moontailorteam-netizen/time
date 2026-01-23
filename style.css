@@ -2,6 +2,8 @@
 :root {
   --bg: #F2F2F7;
   --card: #FFFFFF;
+  --surface2: #F7F7FB;
+  --surface3: #E9E9F2;
   --text: #111827;
   --muted: #6B7280;
   --line: rgba(17, 24, 39, .08);
@@ -88,14 +90,14 @@ body {
 }
 
 .brandTitle {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
 .brandSubtitle {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 2px;
   overflow: hidden;
@@ -117,7 +119,7 @@ body {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -135,6 +137,9 @@ body {
 
 #auditMonthLabel {
   width: 125px;
+  padding: 0 12px;
+  flex: 1 1 auto;
+  text-align: center;
 }
 
 #auditPrev,
@@ -183,14 +188,14 @@ body {
 }
 
 .cardTitle {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 900;
   letter-spacing: -0.01em;
 }
 
 .cardHint {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.45;
   max-width: 70ch;
@@ -218,7 +223,7 @@ body {
 
 .field span {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -237,7 +242,7 @@ select,
   border: 1px solid var(--line);
   background: var(--card);
   outline: none;
-  font-size: 17px;
+  font-size: 16px;
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 
@@ -249,7 +254,7 @@ textarea {
   border: 1px solid var(--line);
   background: var(--card);
   outline: none;
-  font-size: 17px;
+  font-size: 16px;
   resize: vertical;
   line-height: 1.5;
   transition: border-color .15s ease, box-shadow .15s ease;
@@ -267,6 +272,11 @@ textarea:focus {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+#screen-audit .cardHeader .row {
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 
 .toolbar {
@@ -517,12 +527,12 @@ textarea:focus {
 }
 
 .tabIco {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
 }
 
 .tabLbl {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* Modal */
@@ -531,24 +541,27 @@ textarea:focus {
   inset: 0;
   background: rgba(17, 24, 39, .35);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+  padding: 18px 14px;
 }
 
 .modal {
-  width: min(860px, 100%);
-  background: #fff;
+  width: min(360px, 92vw);
+  height: min(360px, 92vw);
+  background: var(--card);
   border-radius: 22px;
   border: 1px solid var(--line);
   box-shadow: var(--shadowBig);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .modalHeader {
   padding: 14px 14px 10px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   border-bottom: 1px solid var(--line);
@@ -556,18 +569,29 @@ textarea:focus {
 
 .modalTitle {
   font-weight: 900;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .modalHint {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.45;
 }
 
 .modalBody {
   padding: 14px;
+  overflow: auto;
+  color: var(--text);
+  flex: 1;
+}
+
+.modalHeader .iconBtn {
+  min-width: 36px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .modalFooter {
@@ -957,7 +981,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
+  gap: 6px;
   /* Reduced from 10px */
   margin-bottom: 10px;
   flex-wrap: nowrap;
@@ -1018,12 +1042,13 @@ body.dark .modalHeader {
 }
 
 .miniMonthChip {
-  padding: 0 10px;
+  padding: 0 12px;
   /* Reduced padding */
-  width: 125px;
+  min-width: 125px;
   /* Fixed width for stability (hold longest month) */
   text-align: center;
   background: rgba(255, 255, 255, .5);
+  flex: 1 1 auto;
 }
 
 .miniTodayChip {
@@ -1270,7 +1295,7 @@ body.dark .miniSelectedLabel {
 
 /* --- Layout spacing fixes --- */
 .stack {
-  gap: 16px !important;
+  gap: 16px;
 }
 
 .card {
@@ -1378,6 +1403,8 @@ body.dark {
   --bg: #0B0B0F;
   --card: #16161C;
   --cardSoft: #1C1C23;
+  --surface2: rgba(255, 255, 255, .06);
+  --surface3: rgba(255, 255, 255, .12);
   --text: #F2F2F7;
   --muted: rgba(235, 235, 245, .55);
   --border: rgba(255, 255, 255, .12);
@@ -1425,22 +1452,22 @@ body.dark textarea::placeholder {
 
 /* === Air pass (library + lists) === */
 .grid2 {
-  gap: 28px !important;
+  gap: 28px;
 }
 
 .toolbar {
-  gap: 14px !important;
-  margin: 14px 0 18px 0 !important;
+  gap: 14px;
+  margin: 14px 0 18px 0;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 14px !important;
+  gap: 14px;
 }
 
 .item {
-  padding: 18px 18px !important;
+  padding: 18px 18px;
 }
 
 .item .topLine {
@@ -1449,7 +1476,7 @@ body.dark textarea::placeholder {
 
 .item .badges {
   margin-top: 12px;
-  gap: 10px !important;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -1578,13 +1605,13 @@ body.dark .skillWrap {
 
 /* === Stats: air & dark consistency === */
 #screen-stats .grid2 {
-  gap: 22px !important;
+  gap: 22px;
 }
 
 #screen-stats .summary {
-  margin: 16px 0 18px 0 !important;
-  padding: 18px 18px !important;
-  border-radius: 20px !important;
+  margin: 16px 0 18px 0;
+  padding: 18px 18px;
+  border-radius: 20px;
 }
 
 #screen-stats .subTitle {
@@ -1592,29 +1619,29 @@ body.dark .skillWrap {
 }
 
 #screen-stats .cardInset {
-  padding: 18px 18px !important;
-  border-radius: 22px !important;
+  padding: 18px 18px;
+  border-radius: 22px;
 }
 
 #screen-stats .chartWrap {
-  margin-top: 16px !important;
-  padding: 16px !important;
-  border-radius: 22px !important;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 22px;
 }
 
 body.dark #screen-stats .summary {
-  background: rgba(255, 255, 255, .06) !important;
-  border: 1px solid rgba(255, 255, 255, .10) !important;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .10);
 }
 
 body.dark #screen-stats .cardInset {
-  background: rgba(255, 255, 255, .06) !important;
-  border: 1px solid rgba(255, 255, 255, .10) !important;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .10);
 }
 
 body.dark #screen-stats .chartWrap {
-  background: rgba(255, 255, 255, .05) !important;
-  border: 1px solid rgba(255, 255, 255, .10) !important;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .10);
 }
 
 /* === Settings screen === */
@@ -1716,31 +1743,31 @@ body.dark .tabsCfgRow {
 
 /* === Settings: remove white panels in dark mode === */
 body.dark #screen-settings .cardInset {
-  background: rgba(255, 255, 255, .06) !important;
-  border: 1px solid rgba(255, 255, 255, .10) !important;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .10);
 }
 
 body.dark #screen-settings .subTitle,
 body.dark #screen-settings .cardTitle {
-  color: var(--text) !important;
+  color: var(--text);
 }
 
 body.dark #screen-settings .cardHint,
 body.dark #screen-settings .lbl {
-  color: rgba(235, 235, 245, .60) !important;
+  color: rgba(235, 235, 245, .60);
 }
 
 /* File inputs (browser-limited but better) */
 body.dark #screen-settings input[type="file"].search {
-  background: rgba(255, 255, 255, .06) !important;
-  border-color: rgba(255, 255, 255, .12) !important;
-  color: rgba(235, 235, 245, .72) !important;
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .12);
+  color: rgba(235, 235, 245, .72);
 }
 
 body.dark #screen-settings input[type="text"].search {
-  background: rgba(255, 255, 255, .06) !important;
-  border-color: rgba(255, 255, 255, .12) !important;
-  color: var(--text) !important;
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .12);
+  color: var(--text);
 }
 
 body.dark #screen-settings input::file-selector-button {
@@ -1754,15 +1781,15 @@ body.dark #screen-settings input::file-selector-button {
 
 /* Notes in dark */
 body.dark #screen-settings .notes {
-  background: rgba(255, 255, 255, .06) !important;
-  border-color: rgba(255, 255, 255, .12) !important;
-  color: var(--text) !important;
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .12);
+  color: var(--text);
 }
 
 /* Card surface in dark */
 body.dark #screen-settings .card {
-  background: rgba(0, 0, 0, .18) !important;
-  border-color: rgba(255, 255, 255, .10) !important;
+  background: rgba(0, 0, 0, .18);
+  border-color: rgba(255, 255, 255, .10);
 }
 
 /* === Field consistency: make <select> match .search inputs === */
@@ -1780,6 +1807,44 @@ select.search {
 body:not(.dark) select.search {
   background-image: linear-gradient(45deg, transparent 50%, rgba(17, 24, 39, .55) 50%),
     linear-gradient(135deg, rgba(17, 24, 39, .55) 50%, transparent 50%);
+}
+
+.selectModalList {
+  display: grid;
+  gap: 8px;
+}
+
+.selectOption {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .8);
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform .1s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.selectOption:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .08);
+  border-color: rgba(17, 24, 39, .16);
+}
+
+.selectOption.isActive {
+  border-color: rgba(0, 122, 255, .45);
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, .12);
+}
+
+body.dark .selectBtn {
+  background: rgba(20, 20, 24, .9);
+  border-color: rgba(255, 255, 255, .12);
+}
+
+body.dark .selectOption {
+  background: rgba(20, 20, 24, .9);
+  border-color: rgba(255, 255, 255, .12);
 }
 
 /* Align opposite fields */
@@ -1803,6 +1868,35 @@ body:not(.dark) select.search {
   width: 100%;
   height: 56px;
   border-radius: 22px;
+}
+
+.selectBtn {
+  width: 100%;
+  height: 56px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  padding: 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.selectBtn::after {
+  content: "▾";
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.selectBtn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
 
 /* Buttons align with fields */
@@ -1890,182 +1984,6 @@ body:not(.dark) .fileName {
 
 .tabBtn.isActive .tabIco svg {
   opacity: 1;
-}
-
-/* === Date Picker Custom === */
-.dateInputWrap {
-  position: relative;
-  width: 100%;
-  height: 60px;
-}
-
-.dateCustomBtn {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius2);
-  background: var(--surface2);
-  border: 1px solid var(--line);
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 17px;
-  color: var(--text);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.dateCustomBtn:active {
-  background: var(--surface3);
-}
-
-.dateCustomBtn .icon {
-  font-size: 18px;
-  opacity: 0.6;
-}
-
-/* Hide native input but keep accessible/clickable over the button */
-.dateNativeInput {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  z-index: 2;
-}
-
-/* Dark mode adjustments */
-body.dark .dateCustomBtn {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-body.dark .dateCustomBtn:active {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* === Updated Library Spacing === */
-.stack {
-  gap: 24px !important;
-  /* Much larger gap for better separation */
-}
-
-/* === Date Picker iOS-Style === */
-.dateInputWrap {
-  position: relative !important;
-  width: 100%;
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-}
-
-.dateNativeInput {
-  flex: 1;
-  height: 60px !important;
-  border-radius: var(--radius2) !important;
-  background: var(--surface2) !important;
-  border: 1px solid var(--line) !important;
-  padding: 0 16px !important;
-  font-size: 17px !important;
-  color: var(--text) !important;
-  font-weight: 500 !important;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  opacity: 1 !important;
-  z-index: 1 !important;
-}
-
-.dateNativeInput::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.6;
-}
-
-.dateNativeInput:focus {
-  outline: none;
-  border-color: var(--blue) !important;
-  background: var(--surface3) !important;
-}
-
-.dateDayLabel {
-  min-width: 50px;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius2);
-  background: var(--surface2);
-  border: 1px solid var(--line);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
-/* Library layouts standardized to .toolbar.toolbarInline */
-
-/* === Date Picker: iOS Drum Style via Native Overlay === */
-.dateInputWrap {
-  position: relative;
-  width: 100%;
-  height: 56px;
-  background: var(--surface2);
-  border-radius: var(--radius2);
-  display: flex !important;
-  align-items: center;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-}
-
-/* The visual label (Day + Date) */
-.dateVisual {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--text);
-  width: 100%;
-}
-
-.dateVisual .dayBadge {
-  color: var(--muted);
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 15px;
-}
-
-/* The native input invisible but clickable over the whole area */
-.dateNativeInput {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  /* Invisible but triggers system picker */
-  z-index: 10;
-  cursor: pointer;
-  appearance: none;
-}
-
-.dateNativeInput::-webkit-calendar-picker-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-/* Dark mode adjustments */
-body.dark .dateInputWrap {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
 }
 
 /* === Image Cropper === */
